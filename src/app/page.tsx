@@ -1,63 +1,218 @@
-import Image from "next/image";
+"use client";
+
+import { useState, useRef, useEffect, useMemo } from "react";
+import Header from "@/components/layout/Header";
+import Sidebar from "@/components/layout/Sidebar";
+import TagBrowser from "@/components/tags/TagBrowser";
+import SelectedTagList from "@/components/builder/SelectedTagList";
+import OutputConfig from "@/components/builder/OutputConfig";
+import GenerateButton from "@/components/builder/GenerateButton";
+import OutputPreview from "@/components/output/OutputPreview";
+import TerminalCommand from "@/components/output/TerminalCommand";
+import {
+  generateClaudeMd,
+  saveToDirectory,
+  saveWithFilePicker,
+  openAntigravity,
+  loadCustomTags,
+  addCustomTag,
+  deleteCustomTag,
+} from "@/lib/tags";
+import tagsData from "@/data/tags.json";
+import type { Tag, TagCategory, GenerationResult } from "@/types/tags";
+
+const builtinTags = tagsData.tags as Tag[];
 
 export default function Home() {
+  const [customTags, setCustomTags] = useState<Tag[]>([]);
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [activeCategory, setActiveCategory] = useState<TagCategory | "all" | "custom">("all");
+  const [fileName, setFileName] = useState("CLAUDE.md");
+  const [savePath, setSavePath] = useState("");
+  const [result, setResult] = useState<GenerationResult | null>(null);
+  const [validationError, setValidationError] = useState<string | null>(null);
+  const [saveStatus, setSaveStatus] = useState<string | null>(null);
+  const [dirName, setDirName] = useState("");
+  const dirHandleRef = useRef<FileSystemDirectoryHandle | null>(null);
+
+  useEffect(() => {
+    setCustomTags(loadCustomTags());
+  }, []);
+
+  const allTags = useMemo(
+    () => [...builtinTags, ...customTags],
+    [customTags]
+  );
+
+  const customTagIds = useMemo(
+    () => new Set(customTags.map((t) => t.id)),
+    [customTags]
+  );
+
+  function handleApplyPreset(tagIds: string[]) {
+    setSelectedIds(tagIds);
+    setResult(null);
+    setSaveStatus(null);
+  }
+
+  function handleAddCustomTag(tag: Tag) {
+    const updated = addCustomTag(tag);
+    setCustomTags(updated);
+  }
+
+  function handleDeleteCustomTag(id: string) {
+    const updated = deleteCustomTag(id);
+    setCustomTags(updated);
+    setSelectedIds((prev) => prev.filter((x) => x !== id));
+    setResult(null);
+  }
+
+  function handleToggleTag(id: string) {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+    setResult(null);
+    setSaveStatus(null);
+  }
+
+  function handleReorder(ids: string[]) {
+    setSelectedIds(ids);
+    setResult(null);
+    setSaveStatus(null);
+  }
+
+  function handleRemove(id: string) {
+    setSelectedIds((prev) => prev.filter((x) => x !== id));
+    setResult(null);
+    setSaveStatus(null);
+  }
+
+  function handleDirectoryPicked(handle: FileSystemDirectoryHandle, name: string) {
+    dirHandleRef.current = handle;
+    setDirName(name);
+    setResult(null);
+    setSaveStatus(null);
+  }
+
+  async function handleGenerate() {
+    setValidationError(null);
+    setSaveStatus(null);
+
+    if (selectedIds.length === 0) {
+      setValidationError("少なくとも1つのタグを選択してください");
+      return;
+    }
+
+    if (!fileName.trim()) {
+      setValidationError("ファイル名を入力してください");
+      return;
+    }
+
+    const name = fileName.endsWith(".md") ? fileName : `${fileName}.md`;
+    setFileName(name);
+
+    const generated = generateClaudeMd(allTags, selectedIds, {
+      fileName: name,
+      savePath: savePath.trim() || ".",
+      dirHandle: dirHandleRef.current,
+    });
+
+    setResult(generated);
+
+    // フォルダがGUIで選択済みの場合はそのまま保存
+    if (dirHandleRef.current) {
+      const ok = await saveToDirectory(generated.content, name, dirHandleRef.current);
+      setSaveStatus(
+        ok
+          ? `${name} を ${dirName} に保存しました`
+          : "保存に失敗しました"
+      );
+    } else {
+      // 未選択の場合はネイティブの「名前を付けて保存」ダイアログを表示
+      const ok = await saveWithFilePicker(generated.content, name);
+      setSaveStatus(
+        ok
+          ? `${name} を保存しました`
+          : "保存がキャンセルされました"
+      );
+    }
+
+    if (savePath.trim().startsWith("/")) {
+      openAntigravity(savePath.trim());
+    }
+  }
+
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
+    <div className="flex min-h-screen">
+      <Sidebar onApplyPreset={handleApplyPreset} selectedIds={selectedIds} />
+      <main className="flex-1 overflow-auto">
+        <div className="mx-auto max-w-3xl px-5 md:px-8 lg:px-0">
+          <Header />
+          <div className="space-y-8 pb-16">
+            <TagBrowser
+              tags={allTags}
+              customTagIds={customTagIds}
+              selectedIds={selectedIds}
+              searchQuery={searchQuery}
+              activeCategory={activeCategory}
+              onSearchChange={setSearchQuery}
+              onCategoryChange={setActiveCategory}
+              onToggleTag={handleToggleTag}
+              onAddCustomTag={handleAddCustomTag}
+              onDeleteCustomTag={handleDeleteCustomTag}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+
+            <SelectedTagList
+              tags={allTags}
+              selectedIds={selectedIds}
+              onReorder={handleReorder}
+              onRemove={handleRemove}
+            />
+
+            <OutputConfig
+              fileName={fileName}
+              savePath={savePath}
+              hasDirHandle={dirHandleRef.current !== null}
+              dirName={dirName}
+              onFileNameChange={(name) => {
+                setFileName(name);
+                setResult(null);
+                setSaveStatus(null);
+              }}
+              onSavePathChange={(path) => {
+                setSavePath(path);
+                setResult(null);
+                setSaveStatus(null);
+              }}
+              onDirectoryPicked={handleDirectoryPicked}
+              onClearDirHandle={() => {
+                dirHandleRef.current = null;
+                setDirName("");
+                setResult(null);
+                setSaveStatus(null);
+              }}
+            />
+
+            <GenerateButton
+              disabled={selectedIds.length === 0}
+              validationError={validationError}
+              onGenerate={handleGenerate}
+            />
+
+            {saveStatus && (
+              <p className={`text-[13px] ${saveStatus.includes("失敗") ? "text-destructive" : "text-muted-foreground"}`}>
+                {saveStatus}
+              </p>
+            )}
+
+            {result && (
+              <div className="space-y-4">
+                <OutputPreview content={result.content} fileName={result.fileName} />
+                <TerminalCommand command={result.terminalCommand} />
+              </div>
+            )}
+          </div>
         </div>
       </main>
     </div>

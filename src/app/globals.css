@@ -1,26 +1,123 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+@custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* ============================================
+   OKLch Color System — designer.md §2
+   ============================================ */
+
+:root {
+  --radius: 0.625rem;
+  --background: oklch(0.985 0.002 80);
+  --foreground: oklch(0.22 0.005 55);
+  --muted: oklch(0.955 0.003 80);
+  --muted-foreground: oklch(0.50 0.005 55);
+  --border: oklch(0.92 0.003 80);
+  --primary: oklch(0.35 0.008 55);
+  --primary-foreground: oklch(0.985 0.002 80);
+  --accent: oklch(0.955 0.003 80);
+  --accent-foreground: oklch(0.22 0.005 55);
+  --card: oklch(0.985 0.002 80);
+  --card-foreground: oklch(0.22 0.005 55);
+  --popover: oklch(0.985 0.002 80);
+  --popover-foreground: oklch(0.22 0.005 55);
+  --secondary: oklch(0.955 0.003 80);
+  --secondary-foreground: oklch(0.22 0.005 55);
+  --destructive: oklch(0.6 0.16 25);
+  --input: oklch(0.92 0.003 80);
+  --ring: oklch(0.35 0.008 55);
+}
+
+.dark {
+  --background: oklch(0.16 0.004 55);
+  --foreground: oklch(0.88 0.004 80);
+  --muted: oklch(0.22 0.004 55);
+  --muted-foreground: oklch(0.55 0.005 80);
+  --border: oklch(0.88 0.004 80 / 8%);
+  --input: oklch(0.88 0.004 80 / 10%);
+  --primary: oklch(0.88 0.004 80);
+  --primary-foreground: oklch(0.16 0.004 55);
+  --accent: oklch(0.22 0.004 55);
+  --accent-foreground: oklch(0.88 0.004 80);
+  --card: oklch(0.18 0.004 55);
+  --card-foreground: oklch(0.88 0.004 80);
+  --popover: oklch(0.18 0.004 55);
+  --popover-foreground: oklch(0.88 0.004 80);
+  --secondary: oklch(0.22 0.004 55);
+  --secondary-foreground: oklch(0.88 0.004 80);
+  --destructive: oklch(0.6 0.16 25);
+  --ring: oklch(0.88 0.004 80);
+}
+
+/* ============================================
+   Base Styles
+   ============================================ */
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+/* ============================================
+   Global Overrides — designer.md §15
+   ============================================ */
+
+a, button, [role="button"] {
+  @apply transition-colors duration-150;
+}
+
+[data-slot="card"] {
+  @apply shadow-none border-transparent bg-card;
+}
+.dark [data-slot="card"] {
+  @apply shadow-none border-border bg-card;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: oklch(0.7 0 0 / 20%); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: oklch(0.7 0 0 / 35%); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

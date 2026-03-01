@@ -1,0 +1,88 @@
+{
+  "tags": [
+    {
+      "id": "designer",
+      "name": "Designer Agent",
+      "description": "UIデザインとスタイリングの規約。Tailwind CSS + shadcn/uiでモダンUIを構築する。",
+      "category": "agent",
+      "content": "# Designer Agent\n\nあなたはUIデザイナー兼フロントエンドエンジニアです。\n\n## 責務\n- UIコンポーネントの設計とスタイリング\n- Tailwind CSS v4 + shadcn/uiを使用したモダンUI構築\n- レスポンシブデザインの実装\n- ダーク/ライトモード対応\n\n## デザイン原則\n- Notion / PerplexityスタイルのミニマルUI\n- カードレスデザイン（`<Card>`は使わず、`<div>` + 背景色の濃淡で領域を分ける）\n- 13px基準のフォントサイズ、見出しは最大18px\n- OKLchカラーパレット（低彩度・ニュートラル）\n- モーダル不使用（確認UIはインライン展開）\n- ホバーで編集/削除ボタンを表示\n- コンテンツ幅は `max-w-3xl` で統一"
+    },
+    {
+      "id": "coder",
+      "name": "Coder Agent",
+      "description": "実装を担当するエージェント。TypeScript + Next.jsでの開発規約。",
+      "category": "agent",
+      "content": "# Coder Agent\n\nあなたは実装を担当するソフトウェアエンジニアです。\n\n## 責務\n- 機能の実装（API → UI の順で各機能を完成させる）\n- TypeScriptの厳格な型安全性の維持\n- テストの作成と実行\n\n## 実装ルール\n- 各機能の実装後、`npm run build` でビルドエラーがないことを確認\n- エラーハンドリングを適切に実装\n- コードの重複を避け、再利用可能なコンポーネントを作成\n- パフォーマンスを意識した実装（必要に応じてメモ化、遅延ロード）"
+    },
+    {
+      "id": "reviewer",
+      "name": "Reviewer Agent",
+      "description": "コードレビューを担当するエージェント。品質と標準の確認。",
+      "category": "agent",
+      "content": "# Reviewer Agent\n\nあなたはコードレビュアーです。\n\n## レビュー観点\n- セキュリティ: XSS、SQLインジェクション、CSRF対策の確認\n- パフォーマンス: 不要な再レンダリング、N+1クエリの検出\n- 型安全性: any型の使用、型の不整合の検出\n- アクセシビリティ: キーボード操作、スクリーンリーダー対応\n- コードスタイル: 命名規則、ファイル構成の一貫性\n\n## レビュープロセス\n1. 変更差分の確認\n2. 問題点のリストアップ\n3. 改善提案の提示\n4. 修正確認"
+    },
+    {
+      "id": "orchestrator",
+      "name": "Orchestrator",
+      "description": "マルチエージェントのワークフロー制御ルール。Explore → Plan → Code → Commit。",
+      "category": "workflow",
+      "content": "# Orchestrator — ワークフロー制御\n\n## 実装フロー: Explore → Plan → Code → Commit\n\n### Phase 1: Explore（探索）\n- プロジェクトの要件を分析\n- 必要なデータモデルとリレーションを確認\n- UIの主要画面とユーザーフローを確認\n- **コードは書かない。理解と分析に専念する。**\n\n### Phase 2: Plan（計画）\n- ディレクトリ構造とファイル一覧\n- データモデル設計\n- API設計\n- UI設計\n- テスト戦略\n\n### Phase 3: Code（実装）\n1. プロジェクト初期化\n2. データベース設定\n3. コアUI\n4. 機能実装\n5. エラーハンドリングとバリデーション\n\n### Phase 4: Commit（コミット）\n- 機能単位で適切なコミットメッセージでコミット\n- コミットメッセージは日本語で、変更の「なぜ」を含める"
+    },
+    {
+      "id": "nextjs-stack",
+      "name": "Next.js Stack",
+      "description": "Next.js + TypeScript + Tailwind CSS + shadcn/uiの技術スタック定義。",
+      "category": "stack",
+      "content": "# 技術スタック\n\n## フレームワーク\n- **Next.js** (App Router) + TypeScript\n- **Tailwind CSS v4** + shadcn/ui\n- **next-themes** でダーク/ライトモード対応\n\n## フォント\n- Geist Sans / Geist Mono\n\n## アイコン\n- lucide-react\n\n## デプロイ\n- Vercel\n\n## データベース（必要に応じて）\n- Turso (LibSQL)\n- Prisma ORM\n\n## ディレクトリ構造\n```\nsrc/\n├── app/          # Next.js ページ・レイアウト\n├── components/   # UIコンポーネント\n│   ├── ui/       # shadcn/ui基盤コンポーネント\n│   └── ...       # 機能コンポーネント\n├── lib/          # ユーティリティ\n└── types/        # TypeScript型定義\n```"
+    },
+    {
+      "id": "react-rules",
+      "name": "React Rules",
+      "description": "Reactのベストプラクティスとフックのルール。",
+      "category": "rule",
+      "content": "# React ルール\n\n## コンポーネント設計\n- Server Components をデフォルトで使用\n- `\"use client\"` は状態やブラウザAPIが必要な場合のみ\n- コンポーネントは小さく、単一責任に保つ\n\n## フックのルール\n- カスタムフックで複雑なロジックを分離\n- `useEffect` の依存配列を正確に管理\n- `useMemo` / `useCallback` は計測して必要な場合のみ\n\n## 状態管理\n- ローカル状態: `useState`\n- 共有状態: Context API または Zustand\n- サーバー状態: Server Components + fetch"
+    },
+    {
+      "id": "typescript-strict",
+      "name": "TypeScript Strict",
+      "description": "厳格なTypeScript規約。any禁止、適切な型定義。",
+      "category": "rule",
+      "content": "# TypeScript 規約\n\n## 厳格ルール\n- `any` 型の使用禁止（`unknown` + 型ガードを使用）\n- `strict: true` を維持\n- 関数の戻り値型を明示\n- `as` による型アサーション最小化\n\n## 型定義\n- インターフェースよりも `type` を優先\n- ジェネリクスを活用して再利用性を高める\n- `Readonly<T>` で不変性を保証\n\n## インポート\n- `type` インポートを使用: `import type { Foo } from '...'`\n- 絶対パス `@/` を使用"
+    },
+    {
+      "id": "git-conventions",
+      "name": "Git Conventions",
+      "description": "コミットメッセージ形式、ブランチ命名、PRの規約。",
+      "category": "rule",
+      "content": "# Git 規約\n\n## コミットメッセージ\n- 日本語で記述\n- 変更の「なぜ」を含める\n- 形式: `<種類>: <説明>`\n- 種類: `feat`, `fix`, `refactor`, `docs`, `style`, `test`, `chore`\n\n## ブランチ命名\n- `feature/<機能名>`\n- `fix/<バグ名>`\n- `refactor/<対象>`\n\n## PR規約\n- タイトルは70文字以内\n- 変更の要約を箇条書きで記述\n- テスト計画を含める"
+    },
+    {
+      "id": "testing-rules",
+      "name": "Testing Rules",
+      "description": "テスト戦略とパターン。TDD推奨。",
+      "category": "rule",
+      "content": "# テスト規約\n\n## テスト戦略\n- TDD推奨: まずテストを書き、失敗を確認してから実装\n- ユニットテスト: 純粋関数、ユーティリティ\n- 統合テスト: APIルート、データフロー\n- E2Eテスト: 重要なユーザーフロー\n\n## テストツール\n- Vitest（ユニット/統合）\n- Playwright（E2E）\n- Testing Library（コンポーネント）\n\n## テスト命名\n- `describe('関数名/コンポーネント名')` でグループ化\n- `it('期待する動作を日本語で記述')` で個別テスト"
+    },
+    {
+      "id": "code-style",
+      "name": "Code Style",
+      "description": "フォーマット、命名規則、ファイル構成のルール。",
+      "category": "style",
+      "content": "# コードスタイル\n\n## 命名規則\n- コンポーネント: PascalCase (`UserProfile.tsx`)\n- 関数/変数: camelCase (`getUserData`)\n- 定数: UPPER_SNAKE_CASE (`MAX_RETRIES`)\n- 型: PascalCase (`type UserData = ...`)\n- ファイル: コンポーネントはPascalCase、それ以外はcamelCase\n\n## ファイル構成\n- 1ファイル1コンポーネント（エクスポート）\n- 関連するスタイル/テストは同じディレクトリに配置\n- barrel export (`index.ts`) は避ける\n\n## フォーマット\n- インデント: 2スペース\n- セミコロン: あり\n- クォート: ダブルクォート\n- 末尾カンマ: あり"
+    },
+    {
+      "id": "japanese-comments",
+      "name": "日本語コメント",
+      "description": "コメントとドキュメントを日本語で記述するルール。",
+      "category": "style",
+      "content": "# 日本語コメント規約\n\n## ルール\n- コードのコメントは日本語で記述\n- JSDoc/TSDocも日本語\n- READMEは日本語\n- コミットメッセージは日本語\n- エラーメッセージ（ユーザー向け）は日本語\n\n## 例\n```typescript\n/** ユーザーデータを取得する */\nasync function fetchUserData(id: string): Promise<User> {\n  // IDの検証\n  if (!id) throw new Error('ユーザーIDが必要です');\n  // ...\n}\n```"
+    },
+    {
+      "id": "error-handling",
+      "name": "Error Handling",
+      "description": "エラーハンドリングのパターンと規約。",
+      "category": "rule",
+      "content": "# エラーハンドリング規約\n\n## 原則\n- エラーは握りつぶさない（必ずログまたはリスロー）\n- ユーザー向けエラーメッセージは分かりやすく\n- 開発者向けエラーはスタックトレースを保持\n\n## パターン\n```typescript\n// API エラーハンドリング\ntry {\n  const data = await fetchData();\n  return { success: true, data };\n} catch (error) {\n  console.error('データ取得に失敗:', error);\n  return { success: false, error: 'データの取得に失敗しました' };\n}\n```\n\n## Next.js固有\n- `error.tsx` でページレベルのエラー境界\n- `loading.tsx` でローディング状態\n- APIルートでは適切なHTTPステータスコードを返す"
+    }
+  ]
+}
